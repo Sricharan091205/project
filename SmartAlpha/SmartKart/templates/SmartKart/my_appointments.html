@@ -1,0 +1,297 @@
+{% extends 'SmartKart/base.html' %}
+{% load static %}
+
+{% block title %}My Appointments - SmartKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>My Appointments</h1>
+                <a href="{% url 'SmartKart:appointments' %}" class="btn btn-accent">
+                    <i class="fas fa-calendar-plus me-2"></i>Book New Appointment
+                </a>
+            </div>
+
+            {% if appointments %}
+                <div class="appointments-list">
+                    {% for appointment in appointments %}
+                        <div class="card mb-4 appointment-card">
+                            <div class="card-header">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-calendar-check me-2"></i>
+                                            {{ appointment.get_appointment_type_display }}
+                                        </h6>
+                                        <small class="text-muted">
+                                            Booked on {{ appointment.created_at|date:"F j, Y" }}
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6 text-md-end">
+                                        <span class="badge bg-{{ appointment.get_status_color }} me-2">
+                                            {{ appointment.get_status_display }}
+                                        </span>
+                                        {% if appointment.status == 'confirmed' %}
+                                            <button class="btn btn-sm btn-outline-success" disabled>
+                                                <i class="fas fa-check me-1"></i>Confirmed
+                                            </button>
+                                        {% elif appointment.status == 'pending' %}
+                                            <button class="btn btn-sm btn-outline-warning" disabled>
+                                                <i class="fas fa-clock me-1"></i>Pending
+                                            </button>
+                                        {% elif appointment.status == 'completed' %}
+                                            <button class="btn btn-sm btn-outline-info" disabled>
+                                                <i class="fas fa-check-double me-1"></i>Completed
+                                            </button>
+                                        {% elif appointment.status == 'cancelled' %}
+                                            <button class="btn btn-sm btn-outline-danger" disabled>
+                                                <i class="fas fa-times me-1"></i>Cancelled
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="appointment-details">
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <div class="detail-item">
+                                                        <strong><i class="fas fa-calendar me-2"></i>Date:</strong>
+                                                        <span>{{ appointment.scheduled_date|date:"F j, Y" }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="detail-item">
+                                                        <strong><i class="fas fa-clock me-2"></i>Time:</strong>
+                                                        <span>{{ appointment.scheduled_time|time:"g:i A" }}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <div class="detail-item">
+                                                        <strong><i class="fas fa-map-marker-alt me-2"></i>Location:</strong>
+                                                        <span>{{ appointment.get_location_display }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="detail-item">
+                                                        <strong><i class="fas fa-hourglass-half me-2"></i>Duration:</strong>
+                                                        <span>{{ appointment.duration }} minutes</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if appointment.notes %}
+                                                <div class="appointment-notes mb-3">
+                                                    <strong><i class="fas fa-sticky-note me-2"></i>Notes:</strong>
+                                                    <p class="text-muted mb-0 mt-1">{{ appointment.notes }}</p>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="appointment-actions text-md-end">
+                                            {% if appointment.status == 'pending' %}
+                                                <button class="btn btn-outline-danger btn-sm mb-2 w-100" 
+                                                        onclick="cancelAppointment({{ appointment.id }})">
+                                                    <i class="fas fa-times me-1"></i>Cancel Appointment
+                                                </button>
+                                            {% endif %}
+                                            
+                                            {% if appointment.status == 'confirmed' %}
+                                                <div class="alert alert-success small mb-2">
+                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    Your appointment is confirmed. Please arrive 10 minutes early.
+                                                </div>
+                                            {% endif %}
+                                            
+                                            {% if appointment.status == 'completed' %}
+                                                <div class="alert alert-info small mb-2">
+                                                    <i class="fas fa-check-circle me-1"></i>
+                                                    This appointment has been completed.
+                                                </div>
+                                            {% endif %}
+                                            
+                                            <a href="{% url 'SmartKart:contact' %}" class="btn btn-outline-primary btn-sm w-100">
+                                                <i class="fas fa-headset me-1"></i>Contact Support
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if appointments.has_other_pages %}
+                    <nav aria-label="Appointments pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if appointments.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ appointments.previous_page_number }}">Previous</a>
+                                </li>
+                            {% endif %}
+
+                            {% for num in appointments.paginator.page_range %}
+                                {% if appointments.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% elif num > appointments.number|add:'-3' and num < appointments.number|add:'3' %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if appointments.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ appointments.next_page_number }}">Next</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="empty-appointments">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h3>No Appointments Yet</h3>
+                        <p class="text-muted">You haven't booked any appointments yet. Schedule a styling session to get started.</p>
+                        <a href="{% url 'SmartKart:appointments' %}" class="btn btn-accent btn-lg">
+                            <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Appointment Modal -->
+<div class="modal fade" id="cancelAppointmentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Appointment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this appointment? This action cannot be undone.</p>
+                <p class="text-muted small">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Cancellations must be made at least 24 hours before the scheduled time.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Appointment</button>
+                <button type="button" class="btn btn-danger" id="confirmCancel">Cancel Appointment</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let appointmentToCancel = null;
+
+function cancelAppointment(appointmentId) {
+    appointmentToCancel = appointmentId;
+    const modal = new bootstrap.Modal(document.getElementById('cancelAppointmentModal'));
+    modal.show();
+}
+
+document.getElementById('confirmCancel').addEventListener('click', function() {
+    if (appointmentToCancel) {
+        fetch(`/cancel-appointment/${appointmentToCancel}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error cancelling appointment: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error cancelling appointment. Please try again.');
+        });
+    }
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('cancelAppointmentModal'));
+    modal.hide();
+});
+
+// Utility function to get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.appointment-card {
+    border: 1px solid var(--border-color);
+    transition: box-shadow 0.3s ease;
+}
+
+.appointment-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.detail-item {
+    margin-bottom: 0.5rem;
+}
+
+.detail-item strong {
+    color: var(--charcoal);
+}
+
+.appointment-notes {
+    background: var(--light-gray);
+    padding: 1rem;
+    border-radius: 0.375rem;
+    border-left: 3px solid var(--brand-accent);
+}
+
+.appointment-actions .btn {
+    margin-bottom: 0.5rem;
+}
+
+.empty-appointments {
+    padding: 2rem;
+}
+
+@media (max-width: 768px) {
+    .appointment-actions {
+        text-align: left !important;
+        margin-top: 1rem;
+    }
+}
+</style>
+{% endblock %}

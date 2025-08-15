@@ -1,0 +1,75 @@
+{% extends 'SmartKart/base.html' %}
+{% load static %}
+
+{% block title %}Signed Out - SmartKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-sm text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <i class="fas fa-sign-out-alt text-accent" style="font-size: 4rem;"></i>
+                    </div>
+                    
+                    <h2 class="mb-3">Successfully Signed Out</h2>
+                    <p class="text-muted mb-4">
+                        You have been successfully signed out of your SmartKart account. 
+                        Thank you for shopping with us!
+                    </p>
+
+                    <div class="d-grid gap-3">
+                        <a href="{% url 'login' %}" class="btn btn-accent btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In Again
+                        </a>
+                        <a href="{% url 'SmartKart:home' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-home me-2"></i>Return to Home
+                        </a>
+                    </div>
+
+                    <div class="mt-4">
+                        <p class="text-muted small">
+                            Need help? 
+                            <a href="{% url 'SmartKart:contact' %}" class="text-accent">Contact our support team</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Come Back Soon -->
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h6 class="mb-3">
+                        <i class="fas fa-heart text-accent me-2"></i>
+                        Come back soon!
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        We're always adding new styles and collections. 
+                        Sign in again to explore our latest arrivals and exclusive offers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.card {
+    border: 1px solid var(--border-color);
+    border-radius: 1rem;
+}
+
+.btn-accent {
+    background: var(--brand-accent);
+    border-color: var(--brand-accent);
+}
+
+.btn-accent:hover {
+    background: #e55a1f;
+    border-color: #e55a1f;
+}
+</style>
+{% endblock %}

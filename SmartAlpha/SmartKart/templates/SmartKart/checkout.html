@@ -1,0 +1,399 @@
+{% extends 'SmartKart/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - SmartKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Checkout</h1>
+    
+    {% if cart_items %}
+        <div class="row">
+            <!-- Checkout Form -->
+            <div class="col-lg-8">
+                <form method="POST" id="checkout-form">
+                    {% csrf_token %}
+                    
+                    <!-- Shipping Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-shipping-fast me-2"></i>
+                                Shipping Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="shipping_first_name" class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" id="shipping_first_name" 
+                                           name="shipping_first_name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="shipping_last_name" class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control" id="shipping_last_name" 
+                                           name="shipping_last_name" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="shipping_email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="shipping_email" 
+                                       name="shipping_email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="shipping_phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="shipping_phone" 
+                                       name="shipping_phone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="shipping_address" class="form-label">Address *</label>
+                                <input type="text" class="form-control" id="shipping_address" 
+                                       name="shipping_address" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="shipping_city" class="form-label">City *</label>
+                                    <input type="text" class="form-control" id="shipping_city" 
+                                           name="shipping_city" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="shipping_state" class="form-label">State *</label>
+                                    <input type="text" class="form-control" id="shipping_state" 
+                                           name="shipping_state" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label for="shipping_zip" class="form-label">ZIP Code *</label>
+                                    <input type="text" class="form-control" id="shipping_zip" 
+                                           name="shipping_zip" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Billing Information -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Billing Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="same_as_shipping" checked>
+                                <label class="form-check-label" for="same_as_shipping">
+                                    Same as shipping address
+                                </label>
+                            </div>
+                            
+                            <div id="billing-fields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="billing_first_name" class="form-label">First Name</label>
+                                        <input type="text" class="form-control" id="billing_first_name" 
+                                               name="billing_first_name">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="billing_last_name" class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" id="billing_last_name" 
+                                               name="billing_last_name">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="billing_address" class="form-label">Address</label>
+                                    <input type="text" class="form-control" id="billing_address" 
+                                           name="billing_address">
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="billing_city" class="form-label">City</label>
+                                        <input type="text" class="form-control" id="billing_city" 
+                                               name="billing_city">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="billing_state" class="form-label">State</label>
+                                        <input type="text" class="form-control" id="billing_state" 
+                                               name="billing_state">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="billing_zip" class="form-label">ZIP Code</label>
+                                        <input type="text" class="form-control" id="billing_zip" 
+                                               name="billing_zip">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Payment Method
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="payment-methods">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" 
+                                           id="payment_cod" value="cod" checked>
+                                    <label class="form-check-label" for="payment_cod">
+                                        <i class="fas fa-money-bill-wave me-2"></i>
+                                        Cash on Delivery
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" 
+                                           id="payment_card" value="card">
+                                    <label class="form-check-label" for="payment_card">
+                                        <i class="fas fa-credit-card me-2"></i>
+                                        Credit/Debit Card
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" 
+                                           id="payment_upi" value="upi">
+                                    <label class="form-check-label" for="payment_upi">
+                                        <i class="fas fa-mobile-alt me-2"></i>
+                                        UPI Payment
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Card Details (hidden by default) -->
+                            <div id="card-details" class="mt-3" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="card_number" class="form-label">Card Number</label>
+                                        <input type="text" class="form-control" id="card_number" 
+                                               name="card_number" placeholder="1234 5678 9012 3456">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="card_expiry" class="form-label">Expiry</label>
+                                        <input type="text" class="form-control" id="card_expiry" 
+                                               name="card_expiry" placeholder="MM/YY">
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="card_cvv" class="form-label">CVV</label>
+                                        <input type="text" class="form-control" id="card_cvv" 
+                                               name="card_cvv" placeholder="123">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- UPI Details (hidden by default) -->
+                            <div id="upi-details" class="mt-3" style="display: none;">
+                                <div class="mb-3">
+                                    <label for="upi_id" class="form-label">UPI ID</label>
+                                    <input type="text" class="form-control" id="upi_id" 
+                                           name="upi_id" placeholder="example@upi">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Notes -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-sticky-note me-2"></i>
+                                Order Notes (Optional)
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <textarea class="form-control" id="order_notes" name="order_notes" 
+                                      rows="3" placeholder="Any special instructions for your order..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card order-summary">
+                    <div class="card-header">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Cart Items -->
+                        <div class="cart-items-summary mb-3">
+                            {% for item in cart_items %}
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="item-info">
+                                        <div class="item-name">{{ item.product.name }}</div>
+                                        <div class="item-details text-muted small">
+                                            Qty: {{ item.quantity }}
+                                            {% if item.product.size %} | Size: {{ item.product.get_size_display }}{% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="item-price">₹{{ item.total_price }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Price Breakdown -->
+                        <div class="price-breakdown">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal</span>
+                                <span>₹{{ subtotal }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipping</span>
+                                <span>₹{{ shipping_cost }}</span>
+                            </div>
+                            {% if discount_amount > 0 %}
+                                <div class="d-flex justify-content-between mb-2 text-success">
+                                    <span>Discount</span>
+                                    <span>-₹{{ discount_amount }}</span>
+                                </div>
+                            {% endif %}
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Total</strong>
+                                <strong class="text-accent">₹{{ total }}</strong>
+                            </div>
+                        </div>
+                        
+                        <!-- Place Order Button -->
+                        <button type="submit" form="checkout-form" class="btn btn-accent btn-lg w-100">
+                            <i class="fas fa-lock me-2"></i>Place Order
+                        </button>
+                        
+                        <!-- Security Notice -->
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Your payment information is secure and encrypted
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Return Policy -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="mb-3">
+                            <i class="fas fa-undo text-accent me-2"></i>
+                            Return Policy
+                        </h6>
+                        <ul class="list-unstyled small">
+                            <li><i class="fas fa-check text-success me-2"></i>30-day return window</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Free return shipping</li>
+                            <li><i class="fas fa-check text-success me-2"></i>Full refund guarantee</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                <h3>Your cart is empty!</h3>
+                <p class="text-muted">Add some items to your cart before checkout.</p>
+                <a href="{% url 'SmartKart:shop' %}" class="btn btn-accent btn-lg">
+                    <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Billing address toggle
+    const sameAsShipping = document.getElementById('same_as_shipping');
+    const billingFields = document.getElementById('billing-fields');
+    
+    sameAsShipping.addEventListener('change', function() {
+        if (this.checked) {
+            billingFields.style.display = 'none';
+            // Clear billing fields
+            document.querySelectorAll('#billing-fields input').forEach(input => {
+                input.value = '';
+            });
+        } else {
+            billingFields.style.display = 'block';
+        }
+    });
+    
+    // Payment method toggle
+    const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+    const cardDetails = document.getElementById('card-details');
+    const upiDetails = document.getElementById('upi-details');
+    
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            cardDetails.style.display = 'none';
+            upiDetails.style.display = 'none';
+            
+            if (this.value === 'card') {
+                cardDetails.style.display = 'block';
+            } else if (this.value === 'upi') {
+                upiDetails.style.display = 'block';
+            }
+        });
+    });
+    
+    // Form validation
+    const checkoutForm = document.getElementById('checkout-form');
+    checkoutForm.addEventListener('submit', function(e) {
+        const requiredFields = checkoutForm.querySelectorAll('[required]');
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                isValid = false;
+                field.classList.add('is-invalid');
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+        }
+    });
+});
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.order-summary {
+    position: sticky;
+    top: 20px;
+}
+
+.cart-items-summary {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.item-name {
+    font-weight: 500;
+}
+
+.payment-methods .form-check {
+    padding: 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    margin-bottom: 0.5rem;
+}
+
+.payment-methods .form-check:hover {
+    background-color: var(--light-gray);
+}
+
+.payment-methods .form-check-input:checked + .form-check-label {
+    color: var(--brand-accent);
+    font-weight: 600;
+}
+</style>
+{% endblock %}

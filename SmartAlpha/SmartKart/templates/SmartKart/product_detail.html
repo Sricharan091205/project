@@ -1,0 +1,247 @@
+{% extends 'SmartKart/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - SmartKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'SmartKart:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'SmartKart:shop' %}">Shop</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'SmartKart:shop' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Product Images -->
+        <div class="col-lg-6 mb-4">
+            <div class="product-images">
+                {% if product.images.all %}
+                    <div class="main-image mb-3">
+                        <img id="mainProductImage" src="{{ product.images.first.image.url }}" 
+                             alt="{{ product.images.first.alt_text|default:product.name }}" 
+                             class="img-fluid rounded shadow-sm">
+                    </div>
+                    {% if product.images.count > 1 %}
+                        <div class="thumbnail-images">
+                            <div class="row">
+                                {% for image in product.images.all %}
+                                <div class="col-3 mb-2">
+                                    <img src="{{ image.image.url }}" 
+                                         alt="{{ image.alt_text|default:product.name }}"
+                                         class="img-fluid rounded thumbnail-image"
+                                         onclick="changeMainImage(this.src, '{{ image.alt_text|default:product.name }}')"
+                                         style="cursor: pointer; border: 2px solid transparent;">
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="main-image mb-3">
+                        <img src="{% static 'images/placeholder-product.jpg' %}" 
+                             alt="{{ product.name }}" 
+                             class="img-fluid rounded shadow-sm">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="col-lg-6">
+            <div class="product-details">
+                <h1 class="product-title mb-3">{{ product.name }}</h1>
+                
+                <!-- Price -->
+                <div class="product-price mb-3">
+                    {% if product.is_on_sale %}
+                        <span class="current-price h3 text-accent">₹{{ product.current_price }}</span>
+                        <span class="original-price text-muted text-decoration-line-through ms-2">₹{{ product.price }}</span>
+                        <span class="discount-badge badge bg-danger ms-2">
+                            {{ product.discount_percentage }}% OFF
+                        </span>
+                    {% else %}
+                        <span class="current-price h3 text-accent">₹{{ product.price }}</span>
+                    {% endif %}
+                </div>
+
+                <!-- Category -->
+                <div class="product-category mb-3">
+                    <span class="badge bg-light text-dark">{{ product.category.name }}</span>
+                </div>
+
+                <!-- Description -->
+                <div class="product-description mb-4">
+                    <h5>Description</h5>
+                    <p>{{ product.description }}</p>
+                </div>
+
+                <!-- Product Attributes -->
+                <div class="product-attributes mb-4">
+                    {% if product.size %}
+                        <div class="attribute-item mb-2">
+                            <strong>Size:</strong> {{ product.get_size_display }}
+                        </div>
+                    {% endif %}
+                    {% if product.color %}
+                        <div class="attribute-item mb-2">
+                            <strong>Color:</strong> {{ product.get_color_display }}
+                        </div>
+                    {% endif %}
+                    {% if product.fabric %}
+                        <div class="attribute-item mb-2">
+                            <strong>Fabric:</strong> {{ product.get_fabric_display }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Stock Status -->
+                <div class="stock-status mb-4">
+                    {% if product.stock_quantity > 0 %}
+                        <span class="text-success">
+                            <i class="fas fa-check-circle me-1"></i>
+                            In Stock ({{ product.stock_quantity }} available)
+                        </span>
+                    {% else %}
+                        <span class="text-danger">
+                            <i class="fas fa-times-circle me-1"></i>
+                            Out of Stock
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- Add to Cart Form -->
+                {% if product.stock_quantity > 0 %}
+                    <form method="POST" action="{% url 'SmartKart:add_to_cart' product.id %}" class="add-to-cart-form">
+                        {% csrf_token %}
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="quantity" class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="quantity" name="quantity" 
+                                       value="1" min="1" max="{{ product.stock_quantity }}">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-accent btn-lg me-2">
+                            <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                        </button>
+                        <a href="{% url 'SmartKart:shop' %}" class="btn btn-outline-secondary btn-lg">
+                            Continue Shopping
+                        </a>
+                    </form>
+                {% else %}
+                    <div class="mb-3">
+                        <button class="btn btn-secondary btn-lg me-2" disabled>
+                            <i class="fas fa-shopping-cart me-2"></i>Out of Stock
+                        </button>
+                        <a href="{% url 'SmartKart:shop' %}" class="btn btn-outline-secondary btn-lg">
+                            Continue Shopping
+                        </a>
+                    </div>
+                {% endif %}
+
+                <!-- Product Features -->
+                <div class="product-features mt-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="feature-item">
+                                <i class="fas fa-shipping-fast text-accent me-2"></i>
+                                <span>Fast Shipping</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-item">
+                                <i class="fas fa-undo text-accent me-2"></i>
+                                <span>30-Day Returns</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-item">
+                                <i class="fas fa-shield-alt text-accent me-2"></i>
+                                <span>Quality Guarantee</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="feature-item">
+                                <i class="fas fa-headset text-accent me-2"></i>
+                                <span>Customer Support</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if product.category.products.count > 1 %}
+        <div class="related-products mt-5">
+            <h3 class="mb-4">Related Products</h3>
+            <div class="row">
+                {% for related_product in product.category.products.all|slice:":4" %}
+                    {% if related_product != product %}
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="product-card">
+                                <div class="product-image">
+                                    {% if related_product.images.first %}
+                                        <img src="{{ related_product.images.first.image.url }}" 
+                                             alt="{{ related_product.name }}" class="img-fluid">
+                                    {% else %}
+                                        <img src="{% static 'images/placeholder-product.jpg' %}" 
+                                             alt="{{ related_product.name }}" class="img-fluid">
+                                    {% endif %}
+                                    {% if related_product.is_on_sale %}
+                                        <span class="sale-badge">SALE</span>
+                                    {% endif %}
+                                </div>
+                                <div class="product-info p-3">
+                                    <h5 class="product-title">
+                                        <a href="{% url 'SmartKart:product_detail' related_product.slug %}">
+                                            {{ related_product.name }}
+                                        </a>
+                                    </h5>
+                                    <p class="product-category text-muted small">{{ related_product.category.name }}</p>
+                                    <div class="product-price">
+                                        {% if related_product.is_on_sale %}
+                                            <span class="current-price">₹{{ related_product.current_price }}</span>
+                                            <span class="original-price text-muted text-decoration-line-through ms-2">
+                                                ₹{{ related_product.price }}
+                                            </span>
+                                        {% else %}
+                                            <span class="current-price">₹{{ related_product.price }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function changeMainImage(src, alt) {
+    document.getElementById('mainProductImage').src = src;
+    document.getElementById('mainProductImage').alt = alt;
+    
+    // Update thumbnail borders
+    document.querySelectorAll('.thumbnail-image').forEach(img => {
+        img.style.border = '2px solid transparent';
+    });
+    event.target.style.border = '2px solid var(--brand-accent)';
+}
+
+// Initialize first thumbnail as active
+document.addEventListener('DOMContentLoaded', function() {
+    const firstThumbnail = document.querySelector('.thumbnail-image');
+    if (firstThumbnail) {
+        firstThumbnail.style.border = '2px solid var(--brand-accent)';
+    }
+});
+</script>
+{% endblock %}

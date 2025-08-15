@@ -1,0 +1,448 @@
+{% extends 'SmartKart/base.html' %}
+{% load static %}
+
+{% block title %}My Account - SmartKart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <h1 class="mb-4">My Account</h1>
+            
+            <div class="row">
+                <!-- Account Overview -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card account-overview">
+                        <div class="card-body text-center">
+                            <div class="account-avatar mb-3">
+                                <i class="fas fa-user-circle fa-4x text-accent"></i>
+                            </div>
+                            <h5 class="mb-2">{{ user.get_full_name|default:user.username }}</h5>
+                            <p class="text-muted mb-3">{{ user.email }}</p>
+                            <p class="text-muted small mb-0">
+                                Member since {{ user.date_joined|date:"F Y" }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="col-lg-8 mb-4">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-icon mb-2">
+                                        <i class="fas fa-shopping-bag fa-2x text-accent"></i>
+                                    </div>
+                                    <h4 class="mb-1">{{ orders_count }}</h4>
+                                    <p class="text-muted mb-0">Total Orders</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-icon mb-2">
+                                        <i class="fas fa-calendar-check fa-2x text-accent"></i>
+                                    </div>
+                                    <h4 class="mb-1">{{ appointments_count }}</h4>
+                                    <p class="text-muted mb-0">Appointments</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <div class="stat-icon mb-2">
+                                        <i class="fas fa-heart fa-2x text-accent"></i>
+                                    </div>
+                                    <h4 class="mb-1">{{ wishlist_count|default:"0" }}</h4>
+                                    <p class="text-muted mb-0">Wishlist Items</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Navigation -->
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-cog me-2"></i>
+                                Account Management
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <!-- Orders Section -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="account-section">
+                                        <h6 class="section-title">
+                                            <i class="fas fa-shopping-bag me-2"></i>
+                                            Orders & Purchases
+                                        </h6>
+                                        <div class="section-content">
+                                            <a href="{% url 'SmartKart:my_orders' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-list"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>View All Orders</strong>
+                                                        <small class="text-muted">Track your order history and status</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="{% url 'SmartKart:shop' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-shopping-cart"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>Continue Shopping</strong>
+                                                        <small class="text-muted">Browse our latest collections</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Appointments Section -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="account-section">
+                                        <h6 class="section-title">
+                                            <i class="fas fa-calendar-alt me-2"></i>
+                                            Appointments & Services
+                                        </h6>
+                                        <div class="section-content">
+                                            <a href="{% url 'SmartKart:my_appointments' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-calendar-check"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>My Appointments</strong>
+                                                        <small class="text-muted">View and manage your styling sessions</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="{% url 'SmartKart:appointments' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-calendar-plus"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>Book New Appointment</strong>
+                                                        <small class="text-muted">Schedule a personal styling session</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Account Settings Section -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="account-section">
+                                        <h6 class="section-title">
+                                            <i class="fas fa-user-cog me-2"></i>
+                                            Account Settings
+                                        </h6>
+                                        <div class="section-content">
+                                            <a href="{% url 'password_change' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-key"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>Change Password</strong>
+                                                        <small class="text-muted">Update your account password</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="#" class="account-link" onclick="alert('Profile editing feature coming soon!')">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-edit"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>Edit Profile</strong>
+                                                        <small class="text-muted">Update your personal information</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Support Section -->
+                                <div class="col-md-6 mb-4">
+                                    <div class="account-section">
+                                        <h6 class="section-title">
+                                            <i class="fas fa-headset me-2"></i>
+                                            Support & Help
+                                        </h6>
+                                        <div class="section-content">
+                                            <a href="{% url 'SmartKart:contact' %}" class="account-link">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-envelope"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>Contact Support</strong>
+                                                        <small class="text-muted">Get help with your orders or account</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                            <a href="#" class="account-link" onclick="alert('FAQ section coming soon!')">
+                                                <div class="link-content">
+                                                    <div class="link-icon">
+                                                        <i class="fas fa-question-circle"></i>
+                                                    </div>
+                                                    <div class="link-text">
+                                                        <strong>FAQ</strong>
+                                                        <small class="text-muted">Find answers to common questions</small>
+                                                    </div>
+                                                    <div class="link-arrow">
+                                                        <i class="fas fa-chevron-right"></i>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            {% if recent_orders or recent_appointments %}
+                <div class="row mt-4">
+                    <div class="col-lg-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-history me-2"></i>
+                                    Recent Activity
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    {% if recent_orders %}
+                                        <div class="col-md-6">
+                                            <h6 class="mb-3">Recent Orders</h6>
+                                            {% for order in recent_orders %}
+                                                <div class="activity-item mb-2">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="activity-icon me-3">
+                                                            <i class="fas fa-shopping-bag text-accent"></i>
+                                                        </div>
+                                                        <div class="activity-content flex-grow-1">
+                                                            <div class="activity-title">
+                                                                <a href="{% url 'SmartKart:order_detail' order.id %}">
+                                                                    Order #{{ order.order_number }}
+                                                                </a>
+                                                            </div>
+                                                            <div class="activity-meta text-muted small">
+                                                                {{ order.created_at|date:"M j, Y" }} • 
+                                                                <span class="badge bg-{{ order.get_status_color }}">{{ order.get_status_display }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if recent_appointments %}
+                                        <div class="col-md-6">
+                                            <h6 class="mb-3">Recent Appointments</h6>
+                                            {% for appointment in recent_appointments %}
+                                                <div class="activity-item mb-2">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="activity-icon me-3">
+                                                            <i class="fas fa-calendar-check text-accent"></i>
+                                                        </div>
+                                                        <div class="activity-content flex-grow-1">
+                                                            <div class="activity-title">
+                                                                {{ appointment.get_appointment_type_display }}
+                                                            </div>
+                                                            <div class="activity-meta text-muted small">
+                                                                {{ appointment.scheduled_date|date:"M j, Y" }} • 
+                                                                <span class="badge bg-{{ appointment.get_status_color }}">{{ appointment.get_status_display }}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Logout Section -->
+            <div class="row mt-4">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.account-overview {
+    background: linear-gradient(135deg, var(--brand-accent) 0%, #ff8c42 100%);
+    color: white;
+}
+
+.account-overview .card-body {
+    padding: 2rem;
+}
+
+.stat-card {
+    border: 1px solid var(--border-color);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stat-icon {
+    color: var(--brand-accent);
+}
+
+.account-section {
+    height: 100%;
+}
+
+.section-title {
+    color: var(--charcoal);
+    border-bottom: 2px solid var(--brand-accent);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.account-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    padding: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.account-link:hover {
+    background-color: var(--light-gray);
+    border-color: var(--brand-accent);
+    color: inherit;
+    text-decoration: none;
+}
+
+.link-content {
+    display: flex;
+    align-items: center;
+}
+
+.link-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--brand-accent);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+}
+
+.link-text {
+    flex-grow: 1;
+}
+
+.link-text strong {
+    display: block;
+    color: var(--charcoal);
+}
+
+.link-text small {
+    display: block;
+}
+
+.link-arrow {
+    color: var(--warm-gray);
+}
+
+.activity-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 30px;
+    text-align: center;
+}
+
+.activity-title a {
+    color: var(--charcoal);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.activity-title a:hover {
+    color: var(--brand-accent);
+}
+
+.activity-meta {
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}
